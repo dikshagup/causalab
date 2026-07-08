@@ -1,0 +1,44 @@
+# @package _global_
+# Layer-18 replication of the weekday steering demo: fit subspace+manifold at
+# block 18 (the layer `locate` flags as the causal site) and patch there, vs the
+# shipped demo's block 28. Single process = one model load. Monday->Thursday,
+# geodesic vs linear.
+defaults:
+  - /base
+  - /task: natural_domains_arithmetic_weekdays
+  - /model: llama31_8b
+  - /analysis/subspace
+  - /analysis/activation_manifold
+  - /analysis/path_steering
+  - _self_
+
+task:
+  target_variable: result
+
+subspace:
+  method: pca
+  layers: [18]
+  k_features: 32
+  token_positions: [last_token]
+  visualization:
+    figure_format: png
+
+activation_manifold:
+  manifold_intrinsic_coords: parameter
+  method: spline
+  smoothness: 0.0
+  subspace: pca_k32
+  k_features: 32
+  skip_decoding_eval: false
+  layers: [18]
+  token_positions: [last_token]
+  visualization:
+    figure_format: png
+
+path_steering:
+  subspace: pca_k32
+  activation_manifold: L18_last_token/spline_s0.0
+  selected_pairs: [["Monday", "Thursday"]]
+  path_modes: [geometric, linear]
+  visualization:
+    figure_format: png
